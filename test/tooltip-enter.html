@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Editable tooltip keyboard test</title>
+<link rel="stylesheet" href="../src/roundslider.css">
+<script src="../demo/scripts/jquery-1.11.3.min.js"></script>
+<script src="../src/roundslider.js"></script>
+<form><div id="slider"></div></form>
+<pre id="result"></pre>
+<script>
+    var slider = $("#slider").roundSlider({ value: 1, max: 1000, animation: false });
+    var tooltip = slider.find(".rs-tooltip");
+    var width = tooltip.outerWidth();
+    tooltip.click();
+    var input = tooltip.find("input");
+
+    function check(condition, message) {
+        if (!condition) throw new Error(message);
+    }
+
+    input.trigger($.Event("keydown", { keyCode: 49 }));
+    check(input.is(":focus"), "Typing a digit should keep the editor open");
+    input.trigger($.Event("keydown", { keyCode: 13, originalEvent: { isComposing: true } }));
+    check(input.is(":focus"), "Enter during text composition should keep the editor open");
+    input.val("999").change();
+    var enter = $.Event("keydown", { keyCode: 13 });
+    input.trigger(enter);
+    check(enter.isDefaultPrevented(), "Enter should not submit the form");
+    check(!tooltip.find("input").length, "Enter should close the editor");
+    check(tooltip.text() === "999", "The edited value should be visible");
+    check(tooltip.outerWidth() > width, "The tooltip should grow to fit the value");
+    $("#result").text("Passed");
+</script>
