@@ -97,6 +97,7 @@
             tooltipFormat: null
         },
         keys: {     // key codes for
+            ENTER: 13,
             UP: 38,     // up arrow
             DOWN: 40,   // down arrow
             LEFT: 37,   // left arrow
@@ -287,6 +288,12 @@
             input.focus().val(this._getTooltipValue(true));
 
             this._bind(input, "blur change", this._focusOut);
+            this._bind(input, "keydown", function (e) {
+                if (e.keyCode == this.keys.ENTER && !(e.originalEvent && e.originalEvent.isComposing)) {
+                    e.preventDefault();
+                    e.target.blur();
+                }
+            });
         },
         _focusOut: function (e) {
             if (e.type == "change") {
